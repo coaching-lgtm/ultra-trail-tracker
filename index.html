@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#2d5016">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Ultra Trail">
+    <meta name="description" content="Application de suivi d'entraînement Ultra Trail avec tracking de performance">
+
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+
+    <!-- Apple Touch Icons -->
+    <link rel="apple-touch-icon" href="icons/icon-180.png">
+    <link rel="apple-touch-icon" sizes="152x152" href="icons/icon-152.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
+    <link rel="apple-touch-icon" sizes="167x167" href="icons/icon-167.png">
+
+    <!-- Favicon - SVG avec fallback PNG -->
+    <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
+
+    <title>Ultra Trail Tracker</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-content">
+                <h1>🏔️ Ultra Trail Tracker</h1>
+                <div class="progress-badge" id="globalProgress">0%</div>
+            </div>
+        </header>
+
+        <!-- Navigation tabs -->
+        <nav class="tab-nav">
+            <button class="tab-btn active" data-tab="program">Programme</button>
+            <button class="tab-btn" data-tab="wellness">Wellness</button>
+            <button class="tab-btn" data-tab="stats">Stats</button>
+            <button class="tab-btn" data-tab="settings">Reglages</button>
+        </nav>
+
+        <!-- Main content -->
+        <main class="main-content">
+            <!-- Program Tab -->
+            <section id="program-tab" class="tab-content active">
+                <!-- Week navigation -->
+                <div class="week-nav">
+                    <button class="week-nav-btn" id="prevWeek">◀</button>
+                    <div class="week-info">
+                        <span class="week-label" id="weekLabel">Semaine 1</span>
+                        <span class="week-dates" id="weekDates"></span>
+                    </div>
+                    <button class="week-nav-btn" id="nextWeek">▶</button>
+                </div>
+
+                <!-- Week progress -->
+                <div class="week-progress">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="weekProgressBar"></div>
+                    </div>
+                    <span class="progress-text" id="weekProgressText">0/0 seances</span>
+                </div>
+
+                <!-- Insights container -->
+                <div class="insights-section" id="insightsContainer">
+                    <!-- Insights will be rendered here -->
+                </div>
+
+                <!-- Workouts list -->
+                <div class="workouts-container" id="workoutsContainer">
+                    <!-- Workouts will be rendered here -->
+                </div>
+            </section>
+
+            <!-- Wellness Tab -->
+            <section id="wellness-tab" class="tab-content">
+                <div class="wellness-container" id="wellnessForm">
+                    <h3>📊 Check-in du jour</h3>
+                    <p class="wellness-date" id="wellnessDate"></p>
+
+                    <div class="wellness-section">
+                        <h4>😴 Qualite du sommeil</h4>
+                        <div class="wellness-buttons">
+                            <button class="wellness-btn" data-type="sleep" data-value="1">1<br><small>Tres mauvais</small></button>
+                            <button class="wellness-btn" data-type="sleep" data-value="2">2<br><small>Mauvais</small></button>
+                            <button class="wellness-btn" data-type="sleep" data-value="3">3<br><small>Moyen</small></button>
+                            <button class="wellness-btn" data-type="sleep" data-value="4">4<br><small>Bon</small></button>
+                            <button class="wellness-btn" data-type="sleep" data-value="5">5<br><small>Excellent</small></button>
+                        </div>
+                    </div>
+
+                    <div class="wellness-section">
+                        <h4>💪 Courbatures / Douleurs</h4>
+                        <div class="wellness-buttons">
+                            <button class="wellness-btn" data-type="soreness" data-value="1">1<br><small>Aucune</small></button>
+                            <button class="wellness-btn" data-type="soreness" data-value="2">2<br><small>Legeres</small></button>
+                            <button class="wellness-btn" data-type="soreness" data-value="3">3<br><small>Moderees</small></button>
+                            <button class="wellness-btn" data-type="soreness" data-value="4">4<br><small>Fortes</small></button>
+                            <button class="wellness-btn" data-type="soreness" data-value="5">5<br><small>Tres fortes</small></button>
+                        </div>
+                    </div>
+
+                    <div class="wellness-section">
+                        <h4>🔥 Motivation</h4>
+                        <div class="wellness-buttons">
+                            <button class="wellness-btn" data-type="motivation" data-value="1">1<br><small>Tres basse</small></button>
+                            <button class="wellness-btn" data-type="motivation" data-value="2">2<br><small>Basse</small></button>
+                            <button class="wellness-btn" data-type="motivation" data-value="3">3<br><small>Normale</small></button>
+                            <button class="wellness-btn" data-type="motivation" data-value="4">4<br><small>Haute</small></button>
+                            <button class="wellness-btn" data-type="motivation" data-value="5">5<br><small>Au top!</small></button>
+                        </div>
+                    </div>
+
+                    <div class="wellness-section">
+                        <h4>⚖️ Poids (optionnel)</h4>
+                        <div class="weight-input">
+                            <input type="number" id="wellnessWeight" step="0.1" min="40" max="150" placeholder="kg">
+                            <span class="weight-unit">kg</span>
+                        </div>
+                    </div>
+
+                    <div class="wellness-section">
+                        <h4>📝 Notes</h4>
+                        <textarea id="wellnessNotes" placeholder="Comment vous sentez-vous aujourd'hui?"></textarea>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Stats Tab -->
+            <section id="stats-tab" class="tab-content">
+                <div class="stats-container">
+                    <div class="stat-card">
+                        <div class="stat-icon">🏃</div>
+                        <div class="stat-value" id="totalWorkouts">0</div>
+                        <div class="stat-label">Seances realisees</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">📅</div>
+                        <div class="stat-value" id="totalWeeks">0</div>
+                        <div class="stat-label">Semaines completees</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">🔥</div>
+                        <div class="stat-value" id="currentStreak">0</div>
+                        <div class="stat-label">Jours consecutifs</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">📈</div>
+                        <div class="stat-value" id="completionRate">0%</div>
+                        <div class="stat-label">Taux de completion</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">⚡</div>
+                        <div class="stat-value" id="weeklyLoad">0</div>
+                        <div class="stat-label">Charge semaine</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">💚</div>
+                        <div class="stat-value" id="readinessScore">70%</div>
+                        <div class="stat-label">Preparation</div>
+                    </div>
+                </div>
+
+                <!-- Weekly load chart -->
+                <div class="chart-container">
+                    <h3>Charge hebdomadaire (Load)</h3>
+                    <div class="week-bars" id="weekBars">
+                        <!-- Week load bars will be rendered here -->
+                    </div>
+                    <div class="chart-legend">
+                        <span class="legend-item"><span class="legend-color deload"></span> Recup</span>
+                        <span class="legend-item"><span class="legend-color current"></span> Actuelle</span>
+                    </div>
+                </div>
+
+                <!-- Recent feelings -->
+                <div class="recent-feelings">
+                    <h3>Derniers ressentis</h3>
+                    <div id="recentFeelingsList">
+                        <!-- Recent feelings will be rendered here -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Settings Tab -->
+            <section id="settings-tab" class="tab-content">
+                <div class="settings-container">
+                    <div class="settings-section">
+                        <h3>📅 Configuration du programme</h3>
+                        <div class="setting-item">
+                            <label for="startDate">Date de debut du programme</label>
+                            <input type="date" id="startDate" class="setting-input">
+                        </div>
+                        <div class="setting-item">
+                            <label for="totalWeeks">Nombre de semaines</label>
+                            <input type="number" id="totalWeeksInput" class="setting-input" min="1" max="52" value="19">
+                        </div>
+                    </div>
+
+                    <div class="settings-section">
+                        <h3>💾 Gestion des donnees</h3>
+                        <button class="btn btn-secondary" id="exportData">Exporter mes donnees</button>
+                        <button class="btn btn-secondary" id="importData">Importer des donnees</button>
+                        <input type="file" id="importFile" accept=".json" style="display: none;">
+                        <button class="btn btn-danger" id="resetData">Reinitialiser tout</button>
+                    </div>
+
+                    <div class="settings-section">
+                        <h3>ℹ️ A propos</h3>
+                        <p class="about-text">
+                            Ultra Trail Tracker v2.0<br>
+                            Performance Tracking System<br>
+                            19 semaines - 5 seances/semaine<br>
+                            Donnees stockees localement
+                        </p>
+                    </div>
+
+                    <div class="settings-section">
+                        <h3>📖 Guide RPE</h3>
+                        <div class="rpe-guide">
+                            <div class="rpe-item"><span class="rpe-num">1-2</span> Tres leger, recuperation</div>
+                            <div class="rpe-item"><span class="rpe-num">3-4</span> Leger, conversation aisee</div>
+                            <div class="rpe-item"><span class="rpe-num">5-6</span> Modere, effort soutenu</div>
+                            <div class="rpe-item"><span class="rpe-num">7-8</span> Difficile, phrases courtes</div>
+                            <div class="rpe-item"><span class="rpe-num">9-10</span> Maximum, epuisant</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Workout detail modal -->
+        <div class="modal" id="workoutModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 id="modalTitle">Details de la seance</h2>
+                    <button class="modal-close" id="closeModal">✕</button>
+                </div>
+                <div class="modal-body">
+                    <div class="workout-detail-section">
+                        <h4>📋 Description</h4>
+                        <p id="modalDescription"></p>
+                    </div>
+
+                    <div class="workout-detail-section">
+                        <h4>✅ Statut</h4>
+                        <label class="checkbox-container">
+                            <input type="checkbox" id="modalCompleted">
+                            <span class="checkmark"></span>
+                            <span>Seance realisee</span>
+                        </label>
+                    </div>
+
+                    <div class="workout-detail-section">
+                        <h4>🎯 RPE (Effort percu 1-10)</h4>
+                        <div class="rpe-input-container">
+                            <input type="range" id="modalRPE" min="1" max="10" value="5" class="rpe-slider">
+                            <div class="rpe-display">
+                                <span class="rpe-value" id="rpeValue">5</span>
+                                <span class="rpe-label" id="rpeLabel">Modere</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="workout-detail-section">
+                        <h4>😊 Ressenti</h4>
+                        <div class="feeling-selector" id="feelingSelector">
+                            <button class="feeling-btn" data-feeling="1">😫</button>
+                            <button class="feeling-btn" data-feeling="2">😕</button>
+                            <button class="feeling-btn" data-feeling="3">😐</button>
+                            <button class="feeling-btn" data-feeling="4">🙂</button>
+                            <button class="feeling-btn" data-feeling="5">😄</button>
+                        </div>
+                    </div>
+
+                    <div class="workout-detail-section">
+                        <h4>📊 Donnees</h4>
+                        <div class="data-inputs">
+                            <div class="data-input-group">
+                                <label>Distance (km)</label>
+                                <input type="number" id="modalDistance" step="0.1" min="0">
+                            </div>
+                            <div class="data-input-group">
+                                <label>Duree (min)</label>
+                                <input type="number" id="modalDuration" step="1" min="0">
+                            </div>
+                            <div class="data-input-group">
+                                <label>D+ (m)</label>
+                                <input type="number" id="modalElevation" step="1" min="0">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="workout-detail-section">
+                        <h4>💬 Commentaires</h4>
+                        <textarea id="modalComments" placeholder="Notez vos impressions, sensations, difficultes..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-primary" id="saveWorkout">Enregistrer</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast notification -->
+        <div class="toast" id="toast"></div>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        // RPE slider label update
+        const rpeSlider = document.getElementById('modalRPE');
+        const rpeValue = document.getElementById('rpeValue');
+        const rpeLabel = document.getElementById('rpeLabel');
+
+        const rpeLabels = {
+            1: 'Repos', 2: 'Tres leger', 3: 'Leger',
+            4: 'Leger+', 5: 'Modere', 6: 'Modere+',
+            7: 'Difficile', 8: 'Tres difficile',
+            9: 'Epuisant', 10: 'Maximum'
+        };
+
+        if (rpeSlider) {
+            rpeSlider.addEventListener('input', (e) => {
+                const val = e.target.value;
+                rpeValue.textContent = val;
+                rpeLabel.textContent = rpeLabels[val];
+            });
+        }
+
+        // Update wellness date
+        const wellnessDate = document.getElementById('wellnessDate');
+        if (wellnessDate) {
+            wellnessDate.textContent = new Date().toLocaleDateString('fr-FR', {
+                weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+            });
+        }
+    </script>
+</body>
+</html>
